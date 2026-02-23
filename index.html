@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Bí Mật 💗</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffc0cb, #ffddee);
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Intro */
+#intro {
+    position: fixed;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(to bottom, #ffb6c1, #ffe4ec);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+#intro h1 {
+    color: white;
+    font-size: 24px;
+    margin-bottom: 30px;
+}
+
+.start-btn {
+    padding: 15px 40px;
+    border-radius: 30px;
+    border: none;
+    background: white;
+    color: #ff69b4;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.start-btn:active {
+    transform: scale(0.95);
+}
+
+/* Main */
+#main {
+    display: none;
+    padding-top: 40px;
+}
+
+#display {
+    font-size: 30px;
+    color: white;
+    font-weight: bold;
+    height: 50px;
+}
+
+.keyboard {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    padding: 15px;
+    max-width: 500px;
+    margin: auto;
+}
+
+.key {
+    padding: 15px;
+    background: white;
+    border-radius: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.key:active {
+    transform: scale(0.9);
+}
+
+/* Result */
+#result img {
+    margin-top: 20px;
+    width: 220px;
+    border-radius: 20px;
+    display: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+/* Hoa rơi */
+.flower {
+    position: fixed;
+    top: -10px;
+    font-size: 20px;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+    <h1>💌 Mời người đáng iu nhập tên vào 💌</h1>
+    <button class="start-btn" onclick="startApp()">Bắt đầu</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+    <div id="display"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <div id="result">
+        <img id="imageResult">
+    </div>
+</div>
+
+<audio id="audioPlayer"></audio>
+
+<script>
+function startApp(){
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("main").style.display = "block";
+}
+
+/* Hoa rơi nhẹ */
+setInterval(() => {
+    const flower = document.createElement("div");
+    flower.className = "flower";
+    flower.innerText = "🌸";
+    flower.style.left = Math.random() * 100 + "vw";
+    flower.style.animationDuration = (3 + Math.random() * 5) + "s";
+    document.body.appendChild(flower);
+    setTimeout(() => flower.remove(), 8000);
+}, 800);
+
+/* Bàn phím */
+const keys = "QWERTYUIOPASDFGHJKLZXCVBNM".split("");
+const keyboard = document.getElementById("keyboard");
+const display = document.getElementById("display");
+const image = document.getElementById("imageResult");
+const audio = document.getElementById("audioPlayer");
+
+let text = "";
+
+keys.forEach(k => {
+    const btn = document.createElement("div");
+    btn.className = "key";
+    btn.innerText = k;
+    btn.onclick = () => addLetter(k);
+    keyboard.appendChild(btn);
+});
+
+/* Nút xóa */
+const del = document.createElement("div");
+del.className = "key";
+del.innerText = "←";
+del.onclick = () => {
+    text = text.slice(0,-1);
+    display.innerText = text;
+};
+keyboard.appendChild(del);
+
+/* Thêm chữ */
+function addLetter(letter){
+    text += letter;
+    display.innerText = text;
+    checkName();
+}
+
+/* Xử lý Telex cơ bản */
+function convertTelex(str){
+    return str.replace(/AA/g,"Â");
+}
+
+/* Kiểm tra tên */
+function checkName(){
+    let name = convertTelex(text.toUpperCase());
+
+    if(name === "CHÂU"){
+        showResult("1.jpg","1.mp3");
+    }
+
+    if(name === "THANH"){
+        showResult("2.jpg","2.mp3");
+    }
+}
+
+/* Hiện kết quả */
+function showResult(imgSrc,musicSrc){
+    image.src = imgSrc;
+    image.style.display = "block";
+    setTimeout(()=> image.style.opacity = "1",100);
+
+    audio.src = musicSrc;
+
+    image.onclick = function(){
+        audio.play();
+    };
+}
+</script>
+
+</body>
+</html>
